@@ -76,3 +76,7 @@ body {
 /* iOS Safari collapses empty date inputs and centers their text; keep them full-size and left-aligned. */
 input[type="date"].input { -webkit-appearance: none; appearance: none; min-height: 3rem; text-align: left; }
 input[type="date"].input::-webkit-date-and-time-value { text-align: left; }
+
+/* Tailwind v4 gives buttons the default arrow cursor; show the pointer on everything tappable
+   (buttons, including whole-card buttons, and clickable cards). */
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]), label[for], summary { cursor: pointer; }

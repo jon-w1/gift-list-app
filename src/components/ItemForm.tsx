@@ -115,9 +115,21 @@ export function ItemForm({ initial, userId, backHref, notesPlaceholder, onDone }
           onBlur={(e) => fillFromLink(e.target.value)}
         />
         {/* Fixed-height status line: no layout shift, so a quick tap on "Add" never misses. */}
-        <p className="mt-1.5 min-h-5 text-sm text-muted" aria-live="polite">
-          {fetching ? "Looking up that link…" : linkNote ?? (v.url ? "" : "We'll fill in the name and picture for you.")}
-        </p>
+        <div className="mt-1.5 flex min-h-5 items-start gap-3">
+          <p className="min-w-0 flex-1 text-sm text-muted" aria-live="polite">
+            {fetching ? "Looking up that link…" : linkNote ?? (v.url ? "" : "We'll fill in the name and picture for you.")}
+          </p>
+          {v.url && looksLikeUrl(v.url) && (
+            <a
+              href={/^https?:\/\//i.test(v.url.trim()) ? v.url.trim() : `https://${v.url.trim()}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-sm font-semibold text-accent active:underline"
+            >
+              Visit link ↗
+            </a>
+          )}
+        </div>
       </div>
 
       <div>

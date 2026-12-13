@@ -44,21 +44,24 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
     id: item.id, person_id: item.person_id, kind: item.kind, name: item.name, notes: item.notes, url: item.url, image_url: item.image_url, photo_path: item.photo_path,
   };
 
+  // Tapping anywhere on the card (not just its inner content) opens the details.
+  const open = () => { setMode("view"); sheet.show(); };
+
   // A link to a whole Amazon list/registry: can't be marked bought (purchases there aren't
   // visible to the app), shown as a list card instead.
   if (item.url && isListUrl(item.url)) {
     const label = listLabel(item.url);
     return (
       <>
-        <div className="card flex items-center gap-2 p-2 pr-2.5">
-          <button type="button" onClick={() => { setMode("view"); sheet.show(); }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-0.5 text-left active:bg-soft" aria-label={`About ${item.name}`}>
+        <div onClick={open} className="card flex cursor-pointer items-center gap-2 p-2 pr-2.5 active:bg-soft">
+          <button type="button" className="flex min-w-0 flex-1 items-center gap-3 p-0.5 text-left" aria-label={`About ${item.name}`}>
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-soft text-2xl" aria-hidden="true">📋</span>
             <span className="block min-w-0 flex-1">
               <span className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">{item.name}</span>
               <span className="mt-0.5 block truncate text-[13px] text-muted">{label} · purchases there aren&apos;t tracked here</span>
             </span>
           </button>
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="btn min-h-9 shrink-0 border border-accent/40 px-3 text-[13px] text-accent">Open list ↗</a>
+          <a href={item.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="btn min-h-9 shrink-0 border border-accent/40 px-3 text-[13px] text-accent">Open list ↗</a>
         </div>
 
         <Sheet sheet={sheet} title={mode === "edit" ? "Edit item" : label}>
@@ -84,15 +87,16 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
   return (
     <>
       {/* Bought rows (by anyone) are faded; only "✓ You" stays bright so your own purchases stand out. */}
-      <div className={`card flex items-center gap-2 p-2 pr-2.5 ${bought ? "border-line/60 bg-card/60" : ""}`}>
-        <button type="button" onClick={() => { setMode("view"); sheet.show(); }} className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl p-0.5 text-left active:bg-soft ${bought ? "opacity-60" : ""}`} aria-label={`Details for ${item.name}`}>
+      <div onClick={open} className={`card flex cursor-pointer items-center gap-2 p-2 pr-2.5 active:bg-soft ${bought ? "border-line/60 bg-card/60" : ""}`}>
+        <button type="button" className={`flex min-w-0 flex-1 items-center gap-3 p-0.5 text-left ${bought ? "opacity-60" : ""}`} aria-label={`Details for ${item.name}`}>
           <Thumb sources={itemImages(item)} className="h-14 w-14 shrink-0 rounded-xl" />
           <span className="block min-w-0 flex-1">
             <span className={`line-clamp-2 text-[15px] leading-snug font-semibold break-words ${status !== "none" ? "text-muted" : ""}`}>{item.name}</span>
             {meta && <span className="mt-0.5 block truncate text-[13px] text-muted">{meta}</span>}
           </span>
         </button>
-        <div className="shrink-0">
+        {/* The bought button/status is its own tap target: don't open the details sheet. */}
+        <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
           {status === "none" ? (
             <form action={buy}>
               <input type="hidden" name="item_id" value={item.id} />
