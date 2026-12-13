@@ -3,6 +3,7 @@
 import { useOptimistic, useState } from "react";
 import { claimItem, unclaimItem, type ItemInput } from "@/app/actions";
 import { itemImages } from "@/lib/photos";
+import { isListUrl, listLabel } from "@/lib/links";
 import type { Item } from "@/lib/types";
 import { ItemForm } from "./ItemForm";
 import { Sheet, useSheet } from "./Sheet";
@@ -42,6 +43,43 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
   const input: ItemInput = {
     id: item.id, person_id: item.person_id, kind: item.kind, name: item.name, notes: item.notes, url: item.url, image_url: item.image_url, photo_path: item.photo_path,
   };
+
+  // A link to a whole Amazon list/registry: can't be marked bought (purchases there aren't
+  // visible to the app), shown as a list card instead.
+  if (item.url && isListUrl(item.url)) {
+    const label = listLabel(item.url);
+    return (
+      <>
+        <div className="card flex items-center gap-2 border-accent/30 bg-accent-soft/40 p-2 pr-2.5">
+          <button type="button" onClick={() => { setMode("view"); sheet.show(); }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-0.5 text-left active:bg-soft" aria-label={`About ${item.name}`}>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-card text-2xl" aria-hidden="true">📋</span>
+            <span className="block min-w-0 flex-1">
+              <span className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">{item.name}</span>
+              <span className="mt-0.5 block truncate text-[13px] text-muted">{label} · purchases there aren&apos;t tracked here</span>
+            </span>
+          </button>
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="btn min-h-9 shrink-0 border border-accent/40 px-3 text-[13px] text-accent">Open list ↗</a>
+        </div>
+
+        <Sheet sheet={sheet} title={mode === "edit" ? "Edit item" : label}>
+          {mode === "edit" ? (
+            <ItemForm userId={userId} backHref="/" onDone={sheet.hide} notesPlaceholder="Size, color, model, anything that helps" initial={input} />
+          ) : (
+            <div className="space-y-4 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),16px)]">
+              <h3 className="text-[17px] leading-snug font-semibold break-words">📋 {item.name}</h3>
+              {item.notes && <p className="text-[15px] leading-snug whitespace-pre-line">{item.notes}</p>}
+              <p className="rounded-2xl bg-warn-soft px-4 py-3 text-[14px] leading-snug">
+                This is a whole {label}, not one gift, so it can&apos;t be marked bought here.
+                Check the list before you buy. If you buy something from it somewhere else, add it to this wishlist and mark it bought so nobody doubles up.
+              </p>
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="btn-primary w-full">Open {label} ↗</a>
+              {canEdit && <button type="button" className="btn-ghost w-full text-muted" onClick={() => setMode("edit")}>Edit</button>}
+            </div>
+          )}
+        </Sheet>
+      </>
+    );
+  }
 
   return (
     <>

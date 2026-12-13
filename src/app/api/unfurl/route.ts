@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { createClient, currentUserId } from "@/lib/supabase/server";
 import { nameFromUrl, parseHtml, tidyName, type Unfurled } from "@/lib/unfurl/parse";
 import { amazonImage } from "@/lib/photos";
+import { isListUrl, listLabel } from "@/lib/links";
 
 /**
  * GET /api/unfurl?url=…  → { name, image_url, price, url, details }
@@ -93,6 +94,7 @@ export async function GET(req: NextRequest) {
   // Stores that block bots (e.g. Amazon) return a captcha page titled "Amazon.com" etc.
   const looksBlocked = !result.name || /^(amazon(\.com)?|robot check|access denied|just a moment\.*)$/i.test(result.name);
   if (looksBlocked) result.name = nameFromUrl(result.url) ?? nameFromUrl(target.toString());
+  if (isListUrl(result.url) && (looksBlocked || !result.name)) result.name = listLabel(result.url).replace("Amazon list", "Amazon wish list");
 
   // Amazon often blocks the page itself; its image address can still be built from the product ID.
   if (!result.image_url) result.image_url = amazonImage(result.url) ?? amazonImage(target.toString());

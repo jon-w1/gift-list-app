@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PHOTO_BUCKET, photoUrl, resizeImage } from "@/lib/photos";
 import { removeItem, saveItem, type ItemInput } from "@/app/actions";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { isListUrl } from "@/lib/links";
 
 const looksLikeUrl = (s: string) => /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(s.trim());
 
@@ -46,7 +47,11 @@ export function ItemForm({ initial, userId, backHref, notesPlaceholder, onDone }
         notes: cur.notes?.trim() ? cur.notes : data.details ?? cur.notes,
         image_url: cur.photo_path ? cur.image_url : data.image_url ?? cur.image_url,
       }));
-      setLinkNote(data.name ? null : "Couldn't read that page — just type the name.");
+      setLinkNote(
+        isListUrl(data.url ?? url)
+          ? "This is a whole Amazon list. Shoppers will see it as a list link they can open, not something they can mark bought."
+          : data.name ? null : "Couldn't read that page — just type the name.",
+      );
     } catch {
       setLinkNote("Couldn't read that page — just type the name.");
     } finally {

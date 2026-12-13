@@ -10,6 +10,7 @@ import { addManager, removeManager, removePerson } from "@/app/actions";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { Item, Person } from "@/lib/types";
 import { birthdayLine } from "@/lib/birthday";
+import { isListUrl } from "@/lib/links";
 
 type Tab = "list" | "ideas";
 
@@ -63,7 +64,8 @@ export default async function PersonPage({ params, searchParams }: {
   );
   // Still needed first, then things you bought, then things others bought.
   // (Array sort is stable, so each group keeps its newest-first order.)
-  const rank = (i: Item) => (!i.claim ? 0 : i.claim.claimed_by === user.id ? 1 : 2);
+  // Whole-list links (Amazon lists/registries) go first since they can't be marked bought.
+  const rank = (i: Item) => (isListUrl(i.url) ? -1 : !i.claim ? 0 : i.claim.claimed_by === user.id ? 1 : 2);
   const byNeeded = (a: Item, b: Item) => rank(a) - rank(b);
   wishes.sort(byNeeded);
   suggestions.sort(byNeeded);

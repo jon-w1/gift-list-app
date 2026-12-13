@@ -1,5 +1,6 @@
 import { itemImages } from "@/lib/photos";
 import { Thumb } from "./Thumb";
+import { isListUrl, listLabel } from "@/lib/links";
 import type { Item } from "@/lib/types";
 import { ItemSheet } from "./AddItemSheet";
 import type { ItemInput } from "@/app/actions";
@@ -25,7 +26,7 @@ export function OwnItemCard({ item, userId }: { item: Item; userId: string }) {
         <span className="line-clamp-2 text-[16px] leading-snug font-semibold break-words">{item.name}</span>
         {(item.notes || item.url) && (
           <span className="mt-0.5 block truncate text-[13px] text-muted">
-            {[item.url && host(item.url), item.notes?.replace(/\s+/g, " ")].filter(Boolean).join(" · ")}
+            {[item.url && (isListUrl(item.url) ? `📋 ${listLabel(item.url)} · shoppers can't mark it bought` : host(item.url)), item.notes?.replace(/\s+/g, " ")].filter(Boolean).join(" · ")}
           </span>
         )}
       </span>
