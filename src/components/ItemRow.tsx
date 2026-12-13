@@ -33,7 +33,7 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
   const undo = async (fd: FormData) => { setStatus("none"); await unclaimItem(fd); };
   const claim = status === "none" ? null : item.claim;
   const mine = status === "mine";
-  const boughtByOther = status === "other";
+  const bought = status !== "none";
   const meta = [
     showCreator && item.creator && `from ${firstName(item.creator.display_name)}`,
     item.url && host(item.url),
@@ -45,8 +45,9 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
 
   return (
     <>
-      <div className={`card flex items-center gap-2 p-2 pr-2.5 ${boughtByOther ? "opacity-60" : ""}`}>
-        <button type="button" onClick={() => { setMode("view"); sheet.show(); }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-0.5 text-left active:bg-soft" aria-label={`Details for ${item.name}`}>
+      {/* Bought rows (by anyone) are faded; only "✓ You" stays bright so your own purchases stand out. */}
+      <div className={`card flex items-center gap-2 p-2 pr-2.5 ${bought ? "border-line/60 bg-card/60" : ""}`}>
+        <button type="button" onClick={() => { setMode("view"); sheet.show(); }} className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl p-0.5 text-left active:bg-soft ${bought ? "opacity-60" : ""}`} aria-label={`Details for ${item.name}`}>
           <Thumb sources={itemImages(item)} className="h-14 w-14 shrink-0 rounded-xl" />
           <span className="block min-w-0 flex-1">
             <span className={`line-clamp-2 text-[15px] leading-snug font-semibold break-words ${status !== "none" ? "text-muted" : ""}`}>{item.name}</span>
@@ -62,7 +63,7 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
           ) : mine ? (
             <span className="text-[13px] font-semibold text-ok">✓ You</span>
           ) : (
-            <span className="text-[13px] font-medium text-muted">✓ {firstName(claim?.claimer?.display_name)}</span>
+            <span className="text-[13px] font-medium text-muted opacity-60">✓ {firstName(claim?.claimer?.display_name)}</span>
           )}
         </div>
       </div>
