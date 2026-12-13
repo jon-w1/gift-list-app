@@ -50,9 +50,9 @@ export function ItemRow({ item, userId, canEdit, showCreator }: {
     const label = listLabel(item.url);
     return (
       <>
-        <div className="card flex items-center gap-2 border-accent/30 bg-accent-soft/40 p-2 pr-2.5">
+        <div className="card flex items-center gap-2 p-2 pr-2.5">
           <button type="button" onClick={() => { setMode("view"); sheet.show(); }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-0.5 text-left active:bg-soft" aria-label={`About ${item.name}`}>
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-card text-2xl" aria-hidden="true">📋</span>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-soft text-2xl" aria-hidden="true">📋</span>
             <span className="block min-w-0 flex-1">
               <span className="line-clamp-2 text-[15px] leading-snug font-semibold break-words">{item.name}</span>
               <span className="mt-0.5 block truncate text-[13px] text-muted">{label} · purchases there aren&apos;t tracked here</span>
